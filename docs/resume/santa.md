@@ -15,6 +15,25 @@ For the next agent or person picking this up. No participant details here, and n
    to `/hall-of-fame` (so pairings don't repeat next year), and moves the phase to `revealed`.
 3. Next year: `/santa-admin new-season`.
 
+## Status on 2026-12-02 (handover into the app's own pod)
+- The bot is healthy on kraken (container `santa-bot-1`, 0 restarts), deployed at `705a0d0` (#3). `main` is at
+  `255f660` (#4), which only adds this note, `docs/trailer-brief.md` and `assets/santa-letter.png` to the repo, so
+  nothing on `main` is waiting to be deployed.
+- No open PRs, no work in progress. The branches `docs/keep-local-files` and `krasnodar/pin-and-lockdown` are
+  already squash-merged (#4, #3) and can be deleted.
+- On Erik's instruction the project is moving into its own Krasnodar pod (2026-12-02). The bot's data moves onto
+  the pod's disk, so the data path below may change: trust `krasnodar status santa` over this note.
+- Next steps: none until gift night. Then `/santa-admin wrap-up` (organizer). No code changes planned.
+
+## Traps
+- Never run `bot.py` (or `start.bat` / `supervisor.py`) from a checkout: one token, one copy, and kraken runs it.
+  Two copies give double replies. Tests (`pytest`) are safe; they never connect.
+- Never open or print `santa.db`; it holds the secret draw.
+- Don't deploy during the pod data move. Afterwards ship as PR → merge → deploy, never by hand.
+- The repo is public: no participant names, server IDs or secrets in commits, PRs or docs.
+- `connected` in the heartbeat follows gateway events (`on_connect`/`on_disconnect`/`on_resumed`), not
+  `is_ready()`, which discord.py never clears on reconnect. The container health check relies on that.
+
 ## Where it runs and where the data lives
 - Production is the Krasnodar app `santa` on the server `kraken` (since 2026-11-07). Check it with
   `krasnodar status santa` and `krasnodar logs santa`. Ship changes as PR → merge → `sudo krasnodar deploy santa`.
